@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DNA Nucleotide Builder - Pat Roby, 2026</title>
+<style>
+:root{
+  --navy:#071426; --navy2:#0c2340; --ink:#10243b; --muted:#5b6f86;
+  --panel:#f8fbff; --line:#c9d8e8; --blue:#2b6df3; --teal:#0f9f95;
+  --green:#16865c; --red:#c44343; --amber:#bd7614; --purple:#6d57c8;
+  --P1:#ffcf5c; --P2:#f39b35; --S1:#75c7ff; --S2:#378be0;
+  --A:#f28482; --T:#70d6a7; --G:#a997e8; --C:#f6d56f;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(circle at 18% 8%,#173b64 0,#0b213c 34%,#061425 72%);color:var(--ink)}
+button,select{font:inherit}
+#app{height:100%;display:grid;grid-template-rows:78px 1fr 34px;gap:0}
+header{display:flex;align-items:center;gap:18px;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,.12);color:white;background:linear-gradient(90deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
+.brand{min-width:300px;flex:1}
+.brand h1{font-size:24px;line-height:1.08;margin:0;font-weight:800;letter-spacing:.2px}.brand p{margin:5px 0 0;color:#bad0e7;font-size:13px}
+.controlsTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}.controlGroup{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.1);padding:7px 9px;border-radius:12px}.controlGroup label{font-size:12px;color:#cfe0f1;font-weight:700}.controlGroup select{border:0;border-radius:8px;padding:7px 28px 7px 10px;background:#fff;color:#17314d;font-weight:700}.topBtn{border:1px solid rgba(255,255,255,.2);background:#fff;color:#17314d;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer}
+main{min-height:0;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px}
+.card{background:rgba(250,253,255,.97);border:1px solid rgba(255,255,255,.8);box-shadow:0 18px 45px rgba(1,12,24,.22);border-radius:18px;overflow:hidden}
+#stageCard{position:relative;min-width:0}#stage{position:absolute;inset:0;background:linear-gradient(180deg,#f8fbff 0%,#eef6ff 100%);overflow:hidden}
+#stage:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(60,105,150,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(60,105,150,.045) 1px,transparent 1px);background-size:26px 26px;pointer-events:none}
+.side{min-height:0;display:grid;grid-template-rows:auto auto 1fr;gap:12px}.sideSection{padding:15px 16px}.side h2{margin:0 0 8px;font-size:15px;color:#183652}.side p,.side li{font-size:13px;line-height:1.45;color:#445a70}.side ul{margin:8px 0 0 18px;padding:0}.side strong{color:#17314d}
+#feedbackBox{border-left:5px solid var(--blue);background:#eff6ff}.feedbackTitle{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#6481a0;font-weight:900;margin-bottom:6px}#feedback{font-size:14px;font-weight:750;line-height:1.4;color:#1d3d5d}.feedback-ok{border-left-color:var(--green)!important;background:#edf9f4!important}.feedback-bad{border-left-color:var(--red)!important;background:#fff1f1!important}.feedback-warn{border-left-color:var(--amber)!important;background:#fff7e9!important}
+.actionPanel{display:flex;flex-direction:column;min-height:0}.actionPanel h2{margin-bottom:10px}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:10px;padding:9px 11px;font-size:13px;font-weight:850;cursor:pointer;background:#e4edf6;color:#1c3854}.btn:hover{filter:brightness(.98);transform:translateY(-1px)}.btn.primary{background:var(--blue);color:white}.btn.teal{background:var(--teal);color:white}.btn.ghost{background:white;border:1px solid #ccd9e7}.progress{margin-top:auto;padding-top:12px}.progressTrack{height:8px;border-radius:20px;background:#dce6f0;overflow:hidden}.progressFill{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--teal));transition:width .25s}.progressText{font-size:12px;color:#5b7086;margin-top:6px}
+footer{color:#adc2d7;text-align:right;padding:5px 18px 0;font-size:12px;letter-spacing:.02em}
+.stageHeader{position:absolute;z-index:4;left:18px;right:18px;top:16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.stageTitle{background:rgba(255,255,255,.93);box-shadow:0 5px 18px rgba(22,53,84,.08);border:1px solid #d9e5f0;border-radius:12px;padding:9px 12px}.stageTitle h2{margin:0;color:#17314d;font-size:17px}.stageTitle div{margin-top:3px;color:#668096;font-size:12px}.modePill{background:#0f2743;color:#dbeaff;border-radius:999px;padding:7px 11px;font-size:11px;font-weight:850;letter-spacing:.04em}
+.legend{position:absolute;z-index:4;right:18px;bottom:16px;display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.93);border:1px solid #d7e3ee;border-radius:12px;padding:7px 10px;box-shadow:0 5px 18px rgba(22,53,84,.07);font-size:11px;color:#4a627a}.legend i{width:13px;height:13px;display:inline-block;border-radius:50%;margin-right:3px;vertical-align:-2px}.legend .sq{border-radius:3px}.legend .pent{clip-path:polygon(50% 0%,98% 36%,80% 100%,20% 100%,2% 36%);border-radius:0}
+/* nucleotide SVG */
+.nuc{position:absolute;width:245px;height:112px;transform-origin:50% 50%;touch-action:none;user-select:none}.nuc svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 5px rgba(27,57,87,.10))}.nuc .pieceHit{cursor:grab}.nuc.selected svg{filter:drop-shadow(0 0 7px rgba(43,109,243,.55)) drop-shadow(0 4px 5px rgba(27,57,87,.10))}.nuc.correct svg{filter:drop-shadow(0 0 6px rgba(22,134,92,.5))}.nuc.incorrect svg{filter:drop-shadow(0 0 6px rgba(196,67,67,.55))}.nuc[data-angle="180"] text{transform:rotate(180deg);transform-box:fill-box;transform-origin:center}.nucLabel{font-size:15px;font-weight:900;fill:#17314d}.baseLetter{font-size:24px;font-weight:900;fill:#10243b}.tinySvg{font-size:9px;font-weight:800;fill:#36536e}
+.slot{position:absolute;border:2px dashed #a8bdd1;border-radius:14px;background:rgba(255,255,255,.35);transition:.15s}.slot:after{content:attr(data-label);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#71879c;font-size:11px;font-weight:850;padding:5px}.slot.correct{border:2px solid #52aa86;background:rgba(95,201,157,.08)}.slot.incorrect{border:2px solid #dc7777;background:rgba(220,119,119,.08)}.slot.hover{border-color:#2b6df3;background:rgba(43,109,243,.08)}
+.tray{position:absolute;left:18px;right:18px;bottom:18px;height:142px;background:rgba(255,255,255,.93);border:1px solid #d4e1ed;border-radius:16px;box-shadow:0 7px 24px rgba(24,56,88,.08);padding:12px 14px}.trayTitle{font-size:11px;color:#6a8298;font-weight:900;text-transform:uppercase;letter-spacing:.08em}.trayHint{font-size:11px;color:#71879d;position:absolute;right:14px;top:12px}
+/* label activity */
+.labelBank{position:absolute;left:24px;right:24px;bottom:26px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.labelChip{position:relative;padding:10px 14px;border-radius:999px;border:2px solid #d1deea;background:white;box-shadow:0 4px 12px rgba(30,62,93,.07);font-size:13px;font-weight:850;color:#27435f;cursor:grab;touch-action:none;user-select:none}.labelChip.selected{border-color:var(--blue);box-shadow:0 0 0 3px rgba(43,109,243,.12)}.labelChip.good{border-color:#48a982;background:#effaf5}.labelChip.bad{border-color:#d57474;background:#fff2f2}.labelTarget{position:absolute;width:160px;height:48px;border:2px dashed #9eb4c9;border-radius:12px;background:rgba(255,255,255,.74);display:flex;align-items:center;justify-content:center;color:#6d8398;font-size:12px;font-weight:850;text-align:center;padding:5px}.labelTarget.filled{border-style:solid;color:#1e3e5c}.labelTarget.good{border-color:#48a982;background:#effaf5}.labelTarget.bad{border-color:#d57474;background:#fff2f2}.wholeBracket{position:absolute;border:2px solid #aec2d5;border-radius:18px;background:rgba(255,255,255,.08)}
+/* assembly */
+.loosePiece{position:absolute;touch-action:none;cursor:grab;user-select:none;transform-origin:center}.loosePiece svg{width:100%;height:100%;filter:drop-shadow(0 4px 5px rgba(30,64,95,.12))}.loosePiece.selected svg{filter:drop-shadow(0 0 7px rgba(43,109,243,.55))}.loosePiece.correct svg{filter:drop-shadow(0 0 6px rgba(22,134,92,.5))}.loosePiece.incorrect svg{filter:drop-shadow(0 0 6px rgba(196,67,67,.55))}
+/* dna */
+.backboneBond{position:absolute;height:4px;background:#486784;border-radius:3px;transform-origin:0 50%;z-index:1}.hydrogen{position:absolute;border-top:3px dashed #617c96;width:28px;transform-origin:0 50%;z-index:1}.hb2{border-top-color:#607b95}.fivePrime{position:absolute;border-radius:8px;background:#e8f1ff;border:1px solid #bfd4ed;padding:4px 7px;font-size:11px;font-weight:900;color:#315b83;z-index:4}.rowStatus{position:absolute;width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;background:#e9f0f7;color:#7990a5;z-index:5}.rowStatus.ok{background:#e5f7ef;color:#167b56}.rowStatus.bad{background:#fff0f0;color:#b94343}
+/* mistake hotspot */
+.hotspot{position:absolute;border:2px solid transparent;border-radius:12px;cursor:pointer;z-index:6}.hotspot:hover{border-color:rgba(43,109,243,.45);background:rgba(43,109,243,.06)}
+/* quiz */
+.quizWrap{position:absolute;left:7%;right:7%;top:95px;bottom:42px;background:rgba(255,255,255,.96);border:1px solid #d6e3ef;border-radius:18px;padding:22px 24px;box-shadow:0 12px 34px rgba(28,62,94,.1);overflow:auto}.quizMeta{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#6c8398;font-weight:800}.quizQ{font-size:19px;line-height:1.35;color:#17314d;font-weight:850;margin:18px 0}.option{display:block;width:100%;text-align:left;border:1px solid #d4e0eb;background:#f5f9fd;color:#26435f;padding:11px 13px;border-radius:11px;margin:8px 0;font-size:14px;font-weight:750;cursor:pointer}.option:hover{border-color:#91b5dc;background:#eef6ff}.option.good{border-color:#54a984;background:#ecf8f2}.option.bad{border-color:#d77d7d;background:#fff0f0}.explain{margin-top:14px;padding:11px 13px;border-radius:11px;background:#eef5fb;color:#3c5872;font-size:13px;line-height:1.45}
+@media(max-width:1100px){main{grid-template-columns:minmax(0,1fr) 300px}.brand p{display:none}.brand{min-width:220px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="brand"><h1>DNA Nucleotide Builder</h1><p>Build the structure. See the relationships. Check the biology.</p></div>
+  <div class="controlsTop">
+    <div class="controlGroup"><label>LEVEL</label><select id="level"><option value="1">1 - Simplified</option><option value="2">2 - More complex</option></select></div>
+    <div class="controlGroup"><label>ACTIVITY</label><select id="activity"><option value="label">1. Name the parts</option><option value="assemble">2. Build a nucleotide</option><option value="dna">3. Build DNA</option><option value="mistake">4. Find the mistake</option><option value="quiz">5. Challenge questions</option></select></div>
+    <button class="topBtn" id="reset">Reset</button>
+  </div>
+</header>
+<main>
+  <section id="stageCard" class="card"><div id="stage"></div></section>
+  <aside class="side">
+    <section class="card sideSection"><h2>What to do</h2><div id="instructions"></div></section>
+    <section id="feedbackBox" class="card sideSection"><div class="feedbackTitle">Feedback</div><div id="feedback">Choose an activity to begin.</div></section>
+    <section class="card sideSection actionPanel"><h2>Controls</h2><div class="actions" id="actions"></div><div class="progress"><div class="progressTrack"><div class="progressFill" id="progressFill"></div></div><div class="progressText" id="progressText">Ready</div></div></section>
+  </aside>
+</main>
+<footer>Copyright Pat Roby, 2026</footer>
+</div>
+<script>
+(() => {
+'use strict';
+const stage=document.getElementById('stage'), instructions=document.getElementById('instructions'), feedback=document.getElementById('feedback'), feedbackBox=document.getElementById('feedbackBox'), actions=document.getElementById('actions'), levelSel=document.getElementById('level'), activitySel=document.getElementById('activity'), progressFill=document.getElementById('progressFill'), progressText=document.getElementById('progressText');
+const state={level:1,activity:'label',selected:null,drag:null,labels:{},labelPieces:{},loose:[],dnaLength:4,leftSeq:[],dnaPieces:[],slotPieces:Array(6).fill(null),quiz:[],qIndex:0,qScore:0,mistake:null};
+const COLORS={A:'#f28482',T:'#70d6a7',G:'#a997e8',C:'#f6d56f'};
+const BASE_NAMES={A:'Adenine',T:'Thymine',G:'Guanine',C:'Cytosine'};
+const comp=b=>({A:'T',T:'A',G:'C',C:'G'})[b];
+const hb=b=>(b==='A'||b==='T')?2:3;
+const randBase=()=>['A','T','G','C'][Math.floor(Math.random()*4)];
+const randSeq=n=>Array.from({length:n},randBase);
+const el=(tag,cls,parent=stage)=>{const x=document.createElement(tag); if(cls)x.className=cls; parent.appendChild(x); return x;};
+function clearStage(){stage.innerHTML=''; actions.innerHTML=''; state.selected=null; state.drag=null; setProgress(0,'Ready');}
+function setFeedback(text,type=''){feedback.textContent=text; feedbackBox.className='card sideSection'; if(type)feedbackBox.classList.add('feedback-'+type);}
+function setProgress(frac,text){progressFill.style.width=Math.max(0,Math.min(1,frac))*100+'%';progressText.textContent=text;}
+function button(label,fn,cls=''){const b=document.createElement('button');b.className='btn '+cls;b.textContent=label;b.onclick=fn;actions.appendChild(b);return b;}
+function header(title,sub){const wrap=el('div','stageHeader');const t=el('div','stageTitle',wrap);t.innerHTML=`<h2>${title}</h2><div>${sub}</div>`;const p=el('div','modePill',wrap);p.textContent=state.level===1?'LEVEL 1 - SIMPLIFIED':'LEVEL 2 - MORE COMPLEX';}
+function legend(){const l=el('div','legend');l.innerHTML=`<span><i style="background:var(--P1)"></i> phosphate</span><span><i class="pent" style="background:var(--S1)"></i> deoxyribose</span><span><i class="sq" style="background:#f3a4a3"></i> base</span>`;}
+function baseFill(b){return COLORS[b]}
+function baseShapeMarkup(base,advanced=false){
+ if(!advanced) return `<rect x="129" y="34" width="102" height="44" rx="7" fill="${baseFill(base)}" stroke="#394f68" stroke-width="3"/>`;
+ const purine=(base==='A'||base==='G');
+ if(purine){
+   return `<g fill="${baseFill(base)}" stroke="#394f68" stroke-width="3" stroke-linejoin="round"><polygon points="129,34 181,34 202,56 181,78 129,78"/><polygon points="181,34 218,38 231,56 218,74 181,78 202,56"/></g>`;
+ }
+ const notch=base==='T'?`<circle cx="203" cy="28" r="5" fill="${baseFill(base)}" stroke="#394f68" stroke-width="2"/>`:'';
+ return `<g fill="${baseFill(base)}" stroke="#394f68" stroke-width="3" stroke-linejoin="round"><polygon points="129,34 188,34 207,56 188,78 129,78"/>${notch}</g>`;
+}
+function nucleotideSVG(base='A',opts={}){
+ const advanced=state.level===2;
+ const labels=opts.labels!==false;
+ const baseName=advanced?BASE_NAMES[base]:base;
+ return `<svg viewBox="0 0 245 112" aria-label="DNA nucleotide">
+ <defs><linearGradient id="pg${opts.uid||''}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffdd78"/><stop offset="1" stop-color="#f0a73b"/></linearGradient><linearGradient id="sg${opts.uid||''}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#90d7ff"/><stop offset="1" stop-color="#3f94e7"/></linearGradient></defs>
+ <line x1="57" y1="56" x2="79" y2="56" stroke="#486784" stroke-width="5" stroke-linecap="round"/>
+ <line x1="119" y1="56" x2="129" y2="56" stroke="#486784" stroke-width="5" stroke-linecap="round"/>
+ <circle cx="36" cy="56" r="22" fill="url(#pg${opts.uid||''})" stroke="#6c5520" stroke-width="3"/>
+ <polygon points="98,28 122,47 113,80 82,82 69,50" fill="url(#sg${opts.uid||''})" stroke="#285b91" stroke-width="3"/>
+ ${baseShapeMarkup(base,advanced)}
+ ${labels?`<text x="36" y="61" text-anchor="middle" class="nucLabel">P</text><text x="96" y="60" text-anchor="middle" class="nucLabel">S</text><text x="180" y="63" text-anchor="middle" class="baseLetter">${base}</text>${advanced?`<text x="180" y="91" text-anchor="middle" class="tinySvg">${baseName}</text>`:''}`:''}
+ </svg>`;
+}
+function makeNuc(parent,base,x,y,angle=0,opts={}){const d=el('div','nuc',parent);d.innerHTML=nucleotideSVG(base,{uid:Math.random().toString(36).slice(2),labels:opts.labels!==false});d.style.left=x+'px';d.style.top=y+'px';d.style.transform=`rotate(${angle}deg)`;d.dataset.base=base;d.dataset.angle=angle;return d;}
+function transformPoint(x,y,cx,cy,deg){const a=deg*Math.PI/180,dx=x-cx,dy=y-cy;return {x:cx+dx*Math.cos(a)-dy*Math.sin(a),y:cy+dx*Math.sin(a)+dy*Math.cos(a)};}
+function drawLine(x1,y1,x2,y2,cls='backboneBond'){const d=el('div',cls);const dx=x2-x1,dy=y2-y1;d.style.left=x1+'px';d.style.top=y1+'px';d.style.width=Math.hypot(dx,dy)+'px';d.style.transform=`rotate(${Math.atan2(dy,dx)*180/Math.PI}deg)`;return d;}
+function drawH(x1,y1,x2,y2,count){const dy=(count===2?8:7);for(let i=0;i<count;i++){const off=(i-(count-1)/2)*dy;drawLine(x1,y1+off,x2,y2+off,'hydrogen');}}
+function stageRect(){return stage.getBoundingClientRect()}
+function centerOf(dom){const r=dom.getBoundingClientRect(),s=stageRect();return {x:r.left-s.left+r.width/2,y:r.top-s.top+r.height/2};}
+function within(p,t,dist=72){return Math.hypot(p.x-t.x,p.y-t.y)<dist}
+function makeDraggable(dom,obj,onDrop){dom.addEventListener('pointerdown',e=>{if(e.button!==0)return;state.selected=obj;document.querySelectorAll('.selected').forEach(n=>n.classList.remove('selected'));dom.classList.add('selected');const r=dom.getBoundingClientRect();state.drag={obj,dom,dx:e.clientX-r.left,dy:e.clientY-r.top,onDrop};dom.setPointerCapture(e.pointerId);e.preventDefault();});}
+window.addEventListener('pointermove',e=>{if(!state.drag)return;const s=stageRect(),{obj,dom}=state.drag;obj.x=e.clientX-s.left-state.drag.dx;obj.y=e.clientY-s.top-state.drag.dy;dom.style.left=obj.x+'px';dom.style.top=obj.y+'px';});
+window.addEventListener('pointerup',e=>{if(!state.drag)return;const d=state.drag;state.drag=null; if(d.onDrop)d.onDrop(d.obj);});
+function rotateSelected(delta){if(!state.selected||state.selected.locked)return;state.selected.angle=((state.selected.angle||0)+delta+360)%360;state.selected.dom.style.transform=`rotate(${state.selected.angle}deg)`;state.selected.dom.dataset.angle=state.selected.angle;state.selected.dom.classList.remove('correct','incorrect');setFeedback(`Rotated to ${state.selected.angle}°. Move or check the piece when ready.`,'warn');}
+function render(){state.level=+levelSel.value;state.activity=activitySel.value;clearStage();if(state.activity==='label')renderLabel();if(state.activity==='assemble')renderAssemble();if(state.activity==='dna')renderDNA();if(state.activity==='mistake')renderMistake();if(state.activity==='quiz')renderQuiz();}
+/* Activity 1 */
+function renderLabel(){
+ header('Name the parts','Drag each label onto the correct feature. You can move every label again at any time.');legend();
+ instructions.innerHTML=`<p><strong>Identify the parts of one DNA nucleotide.</strong></p><ul><li>Phosphate group</li><li>Deoxyribose sugar</li><li>Nitrogenous base</li><li>The whole nucleotide</li>${state.level===2?'<li>Name the base shown</li>':''}</ul><p>Press <strong>Check</strong> when you are ready. Incorrect labels remain movable.</p>`;
+ setFeedback('Drag a label to a target. Nothing is locked until you decide it is finished.','warn');
+ const base=randBase();const n=makeNuc(stage,base,265,200,0,{labels:false});n.style.width='360px';n.style.height='165px';
+ const bracket=el('div','wholeBracket');bracket.style.left='235px';bracket.style.top='175px';bracket.style.width='420px';bracket.style.height='210px';
+ const targets=[{id:'p',x:190,y:245,label:'phosphate group'},{id:'s',x:360,y:130,label:'deoxyribose sugar'},{id:'b',x:600,y:235,label:'nitrogenous base'},{id:'n',x:370,y:400,label:'nucleotide'}];
+ if(state.level===2)targets.push({id:'bn',x:605,y:130,label:BASE_NAMES[base]});
+ state.labels={};state.labelPieces={};
+ targets.forEach(t=>{const z=el('div','labelTarget');z.style.left=t.x+'px';z.style.top=t.y+'px';z.dataset.id=t.id;z.dataset.answer=t.label;z.textContent='drop label here';});
+ const bank=el('div','labelBank');
+ const labs=targets.map(t=>t.label).sort(()=>Math.random()-.5);
+ labs.forEach((txt,i)=>{const c=el('div','labelChip',bank);c.textContent=txt;const obj={id:'lab'+i,text:txt,dom:c,target:null,homeParent:bank};state.labelPieces[obj.id]=obj;
+   c.addEventListener('pointerdown',e=>{state.selected=obj;document.querySelectorAll('.selected').forEach(n=>n.classList.remove('selected'));c.classList.add('selected');const r=c.getBoundingClientRect();const s=stageRect();const cloneRect={x:r.left-s.left,y:r.top-s.top,w:r.width,h:r.height};document.body.style.userSelect='none';c.style.position='absolute';c.style.left=cloneRect.x+'px';c.style.top=cloneRect.y+'px';c.style.zIndex='30';stage.appendChild(c);obj.x=cloneRect.x;obj.y=cloneRect.y;state.drag={obj,dom:c,dx:e.clientX-r.left,dy:e.clientY-r.top,onDrop:dropLabel};c.setPointerCapture(e.pointerId);e.preventDefault();});
+ });
+ function dropLabel(obj){document.body.style.userSelect='';const c=obj.dom;let best=null,bestD=1e9;document.querySelectorAll('.labelTarget').forEach(z=>{const cc=centerOf(z),pc=centerOf(c),d=Math.hypot(cc.x-pc.x,cc.y-pc.y);if(d<bestD){bestD=d;best=z;}});
+   // release previous target assignment
+   if(obj.target){delete state.labels[obj.target];const old=document.querySelector(`.labelTarget[data-id="${obj.target}"]`);if(old){old.textContent='drop label here';old.classList.remove('filled','good','bad');}}
+   if(best&&bestD<110){const tid=best.dataset.id;const occupant=Object.values(state.labelPieces).find(o=>o.target===tid&&o!==obj);if(occupant){occupant.target=null;occupant.dom.style.position='relative';occupant.dom.style.left='';occupant.dom.style.top='';occupant.dom.style.zIndex='';bank.appendChild(occupant.dom);occupant.dom.classList.remove('good','bad');}
+     obj.target=tid;state.labels[tid]=obj.text;const br=best.getBoundingClientRect(),sr=stageRect();c.style.left=(br.left-sr.left+br.width/2-c.offsetWidth/2)+'px';c.style.top=(br.top-sr.top+br.height/2-c.offsetHeight/2)+'px';c.style.zIndex='10';best.textContent='';best.classList.add('filled');
+   } else {obj.target=null;c.style.position='relative';c.style.left='';c.style.top='';c.style.zIndex='';bank.appendChild(c);}c.classList.remove('selected','good','bad');
+ }
+ button('Check labels',()=>{let score=0;targets.forEach(t=>{const z=document.querySelector(`.labelTarget[data-id="${t.id}"]`);const piece=Object.values(state.labelPieces).find(o=>o.target===t.id);const ok=state.labels[t.id]===t.label;if(ok)score++;z.classList.toggle('good',ok);z.classList.toggle('bad',!!piece&&!ok);if(piece){piece.dom.classList.toggle('good',ok);piece.dom.classList.toggle('bad',!ok);}});setProgress(score/targets.length,`${score} of ${targets.length} correct`);setFeedback(score===targets.length?'Excellent - every label is correct.':`${score} of ${targets.length} are correct. Red labels can be dragged to a different target.` ,score===targets.length?'ok':'bad');},'primary');
+ button('Clear labels',renderLabel,'ghost');
+ button('Hint',()=>setFeedback('The phosphate is the circle. Deoxyribose is the pentagon. The nitrogenous base is the coloured rectangle projecting from the sugar.','warn'),'teal');
+}
+/* Activity 2 */
+function looseSVG(kind,base){if(kind==='p')return `<svg viewBox="0 0 90 90"><circle cx="45" cy="45" r="31" fill="#ffd66b" stroke="#6c5520" stroke-width="4"/><text x="45" y="52" text-anchor="middle" class="nucLabel">P</text></svg>`;if(kind==='s')return `<svg viewBox="0 0 100 95"><polygon points="50,10 88,39 74,84 27,86 10,42" fill="#7acbff" stroke="#285b91" stroke-width="4"/><text x="50" y="56" text-anchor="middle" class="nucLabel">S</text></svg>`;return `<svg viewBox="0 0 145 80"><rect x="6" y="10" width="133" height="60" rx="9" fill="${baseFill(base)}" stroke="#394f68" stroke-width="4"/><text x="72" y="49" text-anchor="middle" class="baseLetter">${base}</text></svg>`;}
+function renderAssemble(){
+ header('Build a nucleotide','Put phosphate, deoxyribose and a base together in the correct orientation.');legend();
+ instructions.innerHTML=`<p><strong>Build one DNA nucleotide.</strong> Drag the three separate parts into the central outline.</p><p>Select a piece and use the rotation buttons if needed. Correct pieces snap neatly into place; incorrect ones remain movable.</p><p>When all three are correct, the <strong>covalent bonds</strong> appear.</p>`;
+ setFeedback('Start with the deoxyribose sugar: it belongs between the phosphate and the base.','warn');state.loose=[];const base=randBase();
+ // final geometry scaled from nucleotide model
+ const tx={p:{x:286,y:228,w:90,h:90,angle:0},s:{x:383,y:225,w:100,h:95,angle:0},b:{x:482,y:233,w:145,h:80,angle:0}};
+ const outline=el('div','wholeBracket');outline.style.left='255px';outline.style.top='190px';outline.style.width='405px';outline.style.height='170px';
+ Object.entries(tx).forEach(([k,t])=>{const s=el('div','slot');s.dataset.label=k==='p'?'phosphate':k==='s'?'deoxyribose':'base';s.style.left=t.x+'px';s.style.top=t.y+'px';s.style.width=t.w+'px';s.style.height=t.h+'px';s.dataset.kind=k;});
+ const starts={p:{x:120,y:500,angle:90},s:{x:345,y:505,angle:270},b:{x:570,y:510,angle:180}};
+ ['p','s','b'].forEach(k=>{const st=starts[k],t=tx[k];const d=el('div','loosePiece');d.style.width=t.w+'px';d.style.height=t.h+'px';d.innerHTML=looseSVG(k,base);d.style.left=st.x+'px';d.style.top=st.y+'px';d.style.transform=`rotate(${st.angle}deg)`;const obj={kind:k,x:st.x,y:st.y,angle:st.angle,dom:d,target:t,placed:false};state.loose.push(obj);makeDraggable(d,obj,dropLoose);});
+ function dropLoose(obj){const c=centerOf(obj.dom),t={x:obj.target.x+obj.target.w/2,y:obj.target.y+obj.target.h/2};const slot=document.querySelector(`.slot[data-kind="${obj.kind}"]`);if(within(c,t,70)&&obj.angle===obj.target.angle){obj.x=obj.target.x;obj.y=obj.target.y;obj.dom.style.left=obj.x+'px';obj.dom.style.top=obj.y+'px';obj.placed=true;obj.dom.classList.add('correct');obj.dom.classList.remove('incorrect');slot.classList.add('correct');slot.classList.remove('incorrect');setFeedback(`${obj.kind==='p'?'Phosphate':obj.kind==='s'?'Deoxyribose sugar':'Base'} placed correctly.`,'ok');}else{obj.placed=false;obj.dom.classList.remove('correct');if(within(c,t,90)){obj.dom.classList.add('incorrect');slot.classList.add('incorrect');setFeedback('That piece is close to its target, but its orientation is not yet correct. Rotate or move it and try again.','bad');}}
+ updateAssemblyBonds();const n=state.loose.filter(o=>o.placed).length;setProgress(n/3,`${n} of 3 parts correctly placed`);if(n===3)setFeedback('Excellent - one complete DNA nucleotide. The base projects from the sugar; the phosphate sits on the backbone side.','ok');}
+ function updateAssemblyBonds(){stage.querySelectorAll('.assemblyBond').forEach(n=>n.remove());const p=state.loose.find(o=>o.kind==='p'&&o.placed),s=state.loose.find(o=>o.kind==='s'&&o.placed),b=state.loose.find(o=>o.kind==='b'&&o.placed);if(p&&s){const q=drawLine(374,273,390,273);q.classList.add('assemblyBond')}if(s&&b){const q=drawLine(476,273,492,273);q.classList.add('assemblyBond')}}
+ button('Rotate left 90°',()=>rotateSelected(-90),'ghost');button('Rotate right 90°',()=>rotateSelected(90),'ghost');button('Check',()=>{state.loose.forEach(o=>{const slot=document.querySelector(`.slot[data-kind="${o.kind}"]`);slot.classList.toggle('correct',o.placed);slot.classList.toggle('incorrect',!o.placed&&within(centerOf(o.dom),{x:o.target.x+o.target.w/2,y:o.target.y+o.target.h/2},100));});const n=state.loose.filter(o=>o.placed).length;setFeedback(n===3?'Correct - nucleotide complete.':`${n} of 3 parts are correctly positioned. Every piece remains movable.`,n===3?'ok':'warn');},'primary');button('New nucleotide',renderAssemble,'teal');
+}
+/* Activity 3 */
+function renderDNA(){
+ header('Build DNA','Complete the second strand with complementary nucleotides. Rotate each nucleotide so its base faces inward.');legend();
+ instructions.innerHTML=`<p><strong>Build the complementary DNA strand.</strong></p><ul><li>The sugar-phosphate backbones stay on the <strong>outside</strong>.</li><li>The bases point <strong>inward</strong> and form the rungs.</li><li>A pairs with T (2 H-bonds); G pairs with C (3 H-bonds).</li>${state.level===2?'<li>The two strands are antiparallel: 5′→3′ and 3′→5′.</li>':''}</ul><p>Drag a complete nucleotide to any right-hand slot. Select it and rotate it if necessary. Incorrect placements can always be moved again.</p>`;
+ state.leftSeq=randSeq(state.dnaLength);state.dnaPieces=[];state.slotPieces=Array(state.dnaLength).fill(null);setFeedback('The first strand is already built. Complete the right-hand strand.','warn');
+ button('3 pairs',()=>{state.dnaLength=3;render()},state.dnaLength===3?'primary':'ghost');button('4 pairs',()=>{state.dnaLength=4;render()},state.dnaLength===4?'primary':'ghost');button('5 pairs',()=>{state.dnaLength=5;render()},state.dnaLength===5?'primary':'ghost');button('6 pairs',()=>{state.dnaLength=6;render()},state.dnaLength===6?'primary':'ghost');button('Rotate 180°',()=>rotateSelected(180),'teal');button('Check DNA',checkDNA,'primary');button('New sequence',render,'ghost');
+ const geo=state.dnaLength<=4?{top:125,gap:106,w:210,h:96,leftX:110,rightX:405}:state.dnaLength===5?{top:102,gap:90,w:185,h:84,leftX:124,rightX:387}:{top:94,gap:80,w:170,h:78,leftX:132,rightX:374};
+ state.dnaGeo=geo;const {top,gap,w,h,leftX,rightX}=geo;
+ if(state.level===2){prime(leftX+3,top-34,'5′');prime(rightX+w-4,top-34,'3′');prime(leftX+3,top+(state.dnaLength-1)*gap+h+5,'3′');prime(rightX+w-4,top+(state.dnaLength-1)*gap+h+5,'5′');}
+ state.leftSeq.forEach((b,i)=>{const y=top+i*gap;const n=makeNuc(stage,b,leftX,y,0);n.style.width=w+'px';n.style.height=h+'px';n.style.zIndex='3';const slot=el('div','slot');slot.dataset.label='complement';slot.dataset.row=i;slot.style.left=rightX+'px';slot.style.top=y+'px';slot.style.width=w+'px';slot.style.height=h+'px';const rs=el('div','rowStatus');rs.style.left=(rightX+w+9)+'px';rs.style.top=(y+h/2-12)+'px';rs.textContent='?';rs.dataset.row=i;
+   if(i<state.dnaLength-1){const sx=leftX+w*(96/245),px=leftX+w*(36/245);drawLine(sx,y+h*(79/112),px,y+gap+h*(35/112));}
+ });
+ const tray=el('div','tray');const tt=el('div','trayTitle',tray);tt.textContent='NUCLEOTIDE TRAY';const th=el('div','trayHint',tray);th.textContent='Drag • select • rotate 180° • reposition at any time';
+ const complements=state.leftSeq.map(comp).sort(()=>Math.random()-.5);const cols=Math.min(4,state.dnaLength),pieceW=state.dnaLength>=5?145:165,pieceH=state.dnaLength>=5?66:76;
+ complements.forEach((b,i)=>{const x=48+(i%cols)*185,y=stage.clientHeight-128+Math.floor(i/cols)*69;const d=makeNuc(stage,b,x,y,0);d.style.width=pieceW+'px';d.style.height=pieceH+'px';d.style.zIndex='8';const obj={id:i,base:b,x,y,angle:0,dom:d,slot:null,home:{x,y,w:pieceW,h:pieceH},locked:false};state.dnaPieces.push(obj);makeDraggable(d,obj,dropDNA);d.onclick=()=>{state.selected=obj;document.querySelectorAll('.selected').forEach(n=>n.classList.remove('selected'));d.classList.add('selected');};});
+ function dropDNA(obj){const c=centerOf(obj.dom);let best=null,bestD=1e9;document.querySelectorAll('.slot[data-row]').forEach(s=>{const sc=centerOf(s),d=Math.hypot(sc.x-c.x,sc.y-c.y);if(d<bestD){bestD=d;best=s;}});
+   if(obj.slot!==null&&state.slotPieces[obj.slot]===obj){state.slotPieces[obj.slot]=null;const old=document.querySelector(`.slot[data-row="${obj.slot}"]`);old.classList.remove('correct','incorrect');}obj.slot=null;
+   if(best&&bestD<105){const row=+best.dataset.row;const occupant=state.slotPieces[row];if(occupant&&occupant!==obj){occupant.slot=null;occupant.x=occupant.home.x;occupant.y=occupant.home.y;occupant.dom.style.left=occupant.x+'px';occupant.dom.style.top=occupant.y+'px';occupant.dom.style.width=occupant.home.w+'px';occupant.dom.style.height=occupant.home.h+'px';occupant.dom.classList.remove('correct','incorrect');}
+      state.slotPieces[row]=obj;obj.slot=row;const sr=best.getBoundingClientRect(),st=stageRect();obj.x=sr.left-st.left;obj.y=sr.top-st.top;obj.dom.style.left=obj.x+'px';obj.dom.style.top=obj.y+'px';obj.dom.style.width=best.offsetWidth+'px';obj.dom.style.height=best.offsetHeight+'px';best.classList.remove('correct','incorrect');obj.dom.classList.remove('correct','incorrect');setFeedback('Placed. Press Check DNA, or rotate/reposition the nucleotide if needed.','warn');
+   }else{obj.x=obj.home.x;obj.y=obj.home.y;obj.dom.style.left=obj.x+'px';obj.dom.style.top=obj.y+'px';obj.dom.style.width=obj.home.w+'px';obj.dom.style.height=obj.home.h+'px';obj.dom.classList.remove('correct','incorrect');}
+   redrawDNAConnections();
+ }
+ redrawDNAConnections();
+}
+function prime(x,y,text){const d=el('div','fivePrime');d.style.left=x+'px';d.style.top=y+'px';d.textContent=text;}
+function inwardEndX(base,side,w,x){const purine=(base==='A'||base==='G');if(side==='left')return x+w*((purine?231:207)/245);return x+w*((245-(purine?231:207))/245);}
+function redrawDNAConnections(){const g=state.dnaGeo;if(!g)return;const {top,gap,w,h,leftX,rightX}=g;stage.querySelectorAll('.dynamicDNA').forEach(n=>n.remove());state.slotPieces.forEach((obj,row)=>{if(!obj)return;const goodBase=obj.base===comp(state.leftSeq[row]),goodAngle=obj.angle===180;if(goodBase&&goodAngle){const y=top+row*gap,count=hb(state.leftSeq[row]),x1=inwardEndX(state.leftSeq[row],'left',w,leftX),x2=inwardEndX(obj.base,'right',w,rightX);for(let k=0;k<count;k++){const off=(k-(count-1)/2)*8;const q=drawLine(x1,y+h/2+off,x2,y+h/2+off,'hydrogen dynamicDNA');q.classList.add('dynamicDNA');}}});for(let i=0;i<state.dnaLength-1;i++){const a=state.slotPieces[i],b=state.slotPieces[i+1];if(a&&b&&a.angle===180&&b.angle===180){const y=top+i*gap,sx=rightX+w*((245-96)/245),px=rightX+w*((245-36)/245);const q=drawLine(sx,y+h*(80/112),px,y+gap+h*(35/112),'backboneBond dynamicDNA');q.classList.add('dynamicDNA');}}}
+function checkDNA(){let good=0;state.slotPieces.forEach((obj,row)=>{const slot=document.querySelector(`.slot[data-row="${row}"]`),rs=document.querySelector(`.rowStatus[data-row="${row}"]`);const ok=!!obj&&obj.base===comp(state.leftSeq[row])&&obj.angle===180;if(ok)good++;slot.classList.toggle('correct',ok);slot.classList.toggle('incorrect',!ok&&!!obj);rs.className='rowStatus '+(ok?'ok':obj?'bad':'');rs.textContent=ok?'✓':obj?'×':'?';if(obj){obj.dom.classList.toggle('correct',ok);obj.dom.classList.toggle('incorrect',!ok);}});redrawDNAConnections();setProgress(good/state.dnaLength,`${good} of ${state.dnaLength} base pairs correct`);if(good===state.dnaLength){const total=state.leftSeq.reduce((s,b)=>s+hb(b),0);setFeedback(`Excellent - the DNA section is complete. The bases form the rungs; the sugar-phosphate backbones remain outside. Total hydrogen bonds: ${total}.`,'ok');}else setFeedback(`${good} of ${state.dnaLength} rows are correct. A red row has either the wrong complementary base or the nucleotide is not rotated 180°.`,'bad');}
+/* Activity 4 */
+function renderMistake(){
+ header('Find the mistake','Every diagram has exactly one deliberate biological error. Click the incorrect feature.');legend();
+ instructions.innerHTML=`<p>Inspect the DNA section and find the <strong>one deliberate mistake</strong>.</p><p>Possible errors include a mismatched base pair, an incorrect number of hydrogen bonds, a nucleotide facing outward, or a broken sugar-phosphate backbone connection.</p>`;
+ setFeedback('Study the whole structure before clicking.','warn');button('New mistake',renderMistake,'primary');button('Hint',()=>{const h={pair:'Check the letters across each rung.',hbond:'Remember: A-T has 2 hydrogen bonds; G-C has 3.',orientation:'Both bases in a rung must point toward the centre.',backbone:'Follow each outside sugar-phosphate rail from top to bottom.'}[state.mistake.type];setFeedback(h,'warn')},'teal');
+ const seq=['A','G','T','C'],top=120,gap=112,leftX=125,rightX=430;const types=state.level===1?['pair','orientation']:['pair','hbond','orientation','backbone'];const type=types[Math.floor(Math.random()*types.length)],row=Math.floor(Math.random()*seq.length);state.mistake={type,row};
+ seq.forEach((b,i)=>{const y=top+i*gap;const left=makeNuc(stage,b,leftX,y,0);left.style.width='215px';left.style.height='98px';let rb=comp(b);let angle=180;if(i===row&&type==='pair'){rb=['A','T','G','C'].filter(x=>x!==comp(b))[Math.floor(Math.random()*3)];}if(i===row&&type==='orientation')angle=0;const right=makeNuc(stage,rb,rightX,y,angle);right.style.width='215px';right.style.height='98px';const nH=(i===row&&type==='hbond')?(hb(b)===2?3:2):hb(b);for(let k=0;k<nH;k++){const off=(k-(nH-1)/2)*9;drawLine(inwardEndX(b,'left',215,leftX),y+49+off,inwardEndX(rb,'right',215,rightX),y+49+off,'hydrogen');}
+   if(i<seq.length-1){drawLine(leftX+96,y+79,leftX+40,y+gap+35);if(!(i===row&&type==='backbone'))drawLine(rightX+119,y+80,rightX+175,y+gap+35);}
+   const hs=el('div','hotspot');hs.style.left=(leftX+190)+'px';hs.style.top=(y+6)+'px';hs.style.width=(rightX-leftX-165)+'px';hs.style.height='86px';hs.dataset.row=i;hs.onclick=()=>checkHot(i,'pair-orientation-hbond');
+ });
+ const leftRail=el('div','hotspot');leftRail.style.left=(leftX+10)+'px';leftRail.style.top=(top+55)+'px';leftRail.style.width='115px';leftRail.style.height=(gap*(seq.length-1))+'px';leftRail.onclick=()=>checkHot(-1,'leftbackbone');const rightRail=el('div','hotspot');rightRail.style.left=(rightX+95)+'px';rightRail.style.top=(top+55)+'px';rightRail.style.width='115px';rightRail.style.height=(gap*(seq.length-1))+'px';rightRail.onclick=()=>checkHot(row,'rightbackbone');
+ function checkHot(clicked,kind){let ok=false;if(type==='backbone')ok=kind==='rightbackbone';else ok=clicked===row&&kind==='pair-orientation-hbond';if(ok){const msg={pair:'Correct - that rung has a non-complementary base pair.',hbond:'Correct - that base pair has the wrong number of hydrogen bonds.',orientation:'Correct - that nucleotide is facing outward, so the bases cannot form a proper rung.',backbone:'Correct - the sugar-phosphate backbone is broken at that point.'}[type];setFeedback(msg,'ok');setProgress(1,'Mistake found');}else setFeedback('That is not the deliberate mistake. Look again.','bad');}
+}
+/* Activity 5 */
+function renderQuiz(){
+ header('Challenge questions','Use the structural model you have practised, not just memorised vocabulary.');instructions.innerHTML=`<p>Answer five short questions covering nucleotide structure, complementary base pairing, DNA orientation and hydrogen bonds.</p><p>The questions are regenerated each time.</p>`;state.qIndex=0;state.qScore=0;const seq=randSeq(4),c=seq.map(comp);state.quiz=[
+ {q:'Which three components make one DNA nucleotide?',opts:['phosphate + deoxyribose + nitrogenous base','phosphate + ribose + amino acid','two bases + one sugar','sugar + protein + phosphate'],a:0,e:'A DNA nucleotide contains a phosphate group, deoxyribose sugar and one nitrogenous base.'},
+ {q:`What is the complementary sequence to ${seq.join(' - ')}?`,opts:[c.join(' - '),seq.slice().reverse().join(' - '),seq.join(' - '),c.slice().reverse().join(' - ')],a:0,e:'A pairs with T, while G pairs with C.'},
+ {q:'What forms the rungs of the DNA ladder?',opts:['paired nitrogenous bases','paired deoxyribose sugars','paired phosphate groups','sugar-phosphate bonds'],a:0,e:'Complementary nitrogenous bases face inward and form each rung.'},
+ {q:'What forms the two outside rails of the DNA ladder?',opts:['alternating sugars and phosphates','alternating bases and sugars','hydrogen bonds only','paired purines'],a:0,e:'The backbone of each strand is an alternating sugar-phosphate chain.'},
+ {q:state.level===2?'A DNA section contains two A-T pairs and two G-C pairs. How many hydrogen bonds are there in total?':'How many hydrogen bonds join G to C?',opts:state.level===2?['10','8','12','6']:['3','2','1','4'],a:0,e:state.level===2?'2+2+3+3 = 10 hydrogen bonds.':'G-C is held together by three hydrogen bonds.'}
+ ];showQuestion();button('Restart quiz',renderQuiz,'ghost');
+}
+function showQuestion(){stage.querySelectorAll('.quizWrap').forEach(n=>n.remove());const q=state.quiz[state.qIndex],w=el('div','quizWrap');const meta=el('div','quizMeta',w);meta.innerHTML=`<span>Question ${state.qIndex+1} of ${state.quiz.length}</span><span>Score ${state.qScore}</span>`;const qd=el('div','quizQ',w);qd.textContent=q.q;const shuffled=q.opts.map((t,i)=>({t,correct:i===q.a})).sort(()=>Math.random()-.5);let answered=false;shuffled.forEach(o=>{const b=el('button','option',w);b.textContent=o.t;b.onclick=()=>{if(answered)return;answered=true;if(o.correct){b.classList.add('good');state.qScore++;setFeedback('Correct.','ok')}else{b.classList.add('bad');[...w.querySelectorAll('.option')].forEach(x=>{const so=shuffled.find(v=>v.t===x.textContent);if(so&&so.correct)x.classList.add('good')});setFeedback('Not quite. The correct answer is highlighted.','bad')}const ex=el('div','explain',w);ex.textContent=q.e;const n=el('button','btn primary',w);n.style.marginTop='14px';n.textContent=state.qIndex<state.quiz.length-1?'Next question':'Finish';n.onclick=()=>{state.qIndex++;if(state.qIndex<state.quiz.length)showQuestion();else{w.innerHTML=`<div class="quizQ">Finished</div><div class="explain">You scored <strong>${state.qScore} / ${state.quiz.length}</strong>. ${state.qScore===state.quiz.length?'Excellent - all five correct.':'Repeat the challenge if you want another set.'}</div>`;setProgress(state.qScore/state.quiz.length,`${state.qScore} of ${state.quiz.length} correct`);setFeedback('Challenge complete.','ok')}};};});}
+levelSel.onchange=render;activitySel.onchange=render;document.getElementById('reset').onclick=render;
+render();
+})();
+</script>
+</body>
+</html>
